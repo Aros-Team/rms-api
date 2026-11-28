@@ -438,10 +438,14 @@ check_test_headers() {
 }
 
 run_structure() {
-  local dir
+  local dir failed=0
   for dir in "${REQUIRED_DIRS[@]}"; do
-    [ -d "$dir" ] || fail "structure: missing required directory $dir"
+    if [ ! -d "$dir" ]; then
+      fail "structure: missing required directory $dir"
+      failed=1
+    fi
   done
+  [ "$failed" -eq 0 ] && ok "structure: required directories present"
   check_domain_framework_imports
   check_bigdecimal_imports
   check_test_headers
@@ -688,7 +692,7 @@ command_stage() {
   fi
   if [ "$STAGE" = "development" ]; then
     ACTIVITIES="$(load_activities)"
-    if resolve_story "" >/dev/null 2>&1; then
+    if ( resolve_story "" >/dev/null 2>&1 ); then
       local schedule
       schedule="$(plan_batches "$ACTIVITIES" "$STORY_ID")"
       printf 'next batch: %s\n' "$(jq -r '.batches[0] // [] | join(", ")' <<< "$schedule")"

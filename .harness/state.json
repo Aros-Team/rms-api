@@ -1,5 +1,6 @@
 {
-  "stage": "planning",
-  "startedAt": null,
-  "approvedBy": null
+  "stage": "development",
+  "startedAt": "2026-11-28T18:11:13Z",
+  "approvedBy": "Jorge",
+  "previousStage": "planning"
 }

@@ -977,3 +977,9 @@ shift ids. Only genuinely new/removed shifts are added/removed. New regression t
 - removed: `harness/*.sh|bat`, `implementation-reviewer.md`, old `docs/{architecture,conventions,testing,verification,CHECKPOINTS}.md`
 - verification: planning gates green; 20/20 fixture protocol checks; 10/10 plugin checks; gradle gates green
 - approved by: pending (stage is still `planning`)
+
+## PLANNING -> DEVELOPMENT
+
+- at: 2026-11-28T18:11:13Z
+- approved by: Jorge
+- planning is closed: it cannot be re-entered.
