@@ -1,166 +1,200 @@
-# AGENTS.md — AI Agent Navigation Map
+# AGENTS.md — RMS API
 
-> Entry point for agent work in this repo. NOT bible: **map**. Read only what you need when you need it (progressive disclosure).
+> Agent navigation map. Read only what you need (progressive disclosure).
+> Two stages, one direction: **PLANNING → DEVELOPMENT**.
 
+## Before start
 
-## 1. Before Start (mandatory)
+1. `./scripts/harness.sh --stage` — prints the stage. Do not guess it.
+2. Run the current stage checks:
+   - `planning` → `./scripts/harness.sh --planning`
+   - `development` → `./scripts/harness.sh --fast`
+3. If anything is red, **STOP** and resolve the environment. A red environment
+   is not a starting point.
+4. Read `progress/current.md` and `BACKLOG.md`.
+5. In `development`, read `activities.json` and run `./scripts/harness.sh --schedule`.
 
-1. Run `./harness/harness.sh` — verify exit 0 and `[OK]` on all sections. If it fails, **STOP** — resolve env before touching code.
-2. If harness reports missing files (`AGENTS.md`, `activities.json`, `.opencode/agent/`, `progress/`, `docs/`), run `./harness/build-harness.sh` to create them.
-3. Read `progress/current.md` — understand state from last session.
-4. Read `activities.json` — identify pending activities and their tasks.
-5. Read `.opencode/agent/` — load the role definitions for the agents you will use.
-6. Assign ONE task from ONE pending activity to a sub-agent via delegation. **Never work directly — always delegate.**
+## Repo map
 
-## 2. Repo Map
+| Path | When read |
+| ---- | --------- |
+| `BACKLOG.md` | always; user stories |
+| `.harness/state.json` | always; the current stage |
+| `docs/planning/overview.md` | understand the product |
+| `docs/planning/architecture.md` | before any design decision |
+| `docs/planning/stack.md` | technology choices |
+| `docs/planning/contracts.md` | before touching an interface |
+| `docs/planning/structure.md` | before creating files/folders |
+| `docs/planning/c4/*.puml` | system context, containers |
+| `docs/planning/sequences/*.puml` | flows you are about to change |
+| `docs/planning/adr/` | decisions already taken |
+| `docs/harness/development.md` | stage and story workflow |
+| `docs/harness/verification.md` | gates and commands |
+| `docs/harness/testing.md` | before writing tests |
+| `docs/harness/structure.md` | where files live |
+| `docs/harness/conventions.md` | style, names, Lombok, Checkstyle traps |
+| `docs/harness/git-tracking.md` | tracked vs ignored |
+| `docs/domains/*.md` | per-domain API and behaviour reference |
+| `docs/contracts/*.md` | envelope, pagination and analytics contracts |
+| `docs/plans/*.md` | implementation plans for pending stories |
+| `activities.json` | the selected story's plan (local, ignored) |
+| `progress/current.md` | live session state (local, ignored) |
+| `progress/history.md` | past context |
+| `scripts/harness.sh` | verification engine |
+| `scripts/harness-lib.sh` | backlog, scheduling and touches logic |
+| `scripts/harness-lib.spec.sh` | pure-logic self-test |
+| `.opencode/agent/` | role definitions |
+| `.opencode/plugins/harness-guard.js` | protocol enforcement |
+| `src/main/java/aros/services/rms/` | application code |
+| `src/main/resources/db/migration/` | Flyway migrations |
+| `build.gradle` | Gradle build, Spotless, Checkstyle, Dokka |
+| `Taskfile.yml` | human convenience entry points |
+| `compose.yml`, `Dockerfile` | local DB/mail stack and prod image |
 
-**Workspace root:** `/home/jorge/Projects/aros/rms/api`
+All paths are relative to the repo root. No absolute paths, no `../`.
 
-| File / folder | Contains | When read |
-|---|---|---|
-| `activities.json` | Activity list (pending/in_progress/done) | Always, at start |
-| `.opencode/agent/main-orchestrator.md` | Primary agent definition (coordinator) | Always, at start |
-| `.opencode/agent/task-executor.md` | Implementer subagent | Before delegating implementation |
-| `.opencode/agent/implementation-reviewer.md` | Reviewer subagent | Before marking `done` |
-| `.opencode/package.json` | `@opencode-ai/plugin` dependency | Setup only |
-| `progress/current.md` | Current session state | Always, at start |
-| `progress/history.md` | Append-only log of previous sessions | Need historical context |
-| `docs/architecture.md` | Hexagonal layering, use case naming, exceptions | Before implement |
-| `docs/conventions.md` | Style rules, names, Lombok usage, Checkstyle traps | Before write code |
-| `docs/testing.md` | Testing policy: mutation mindset, assertions, mocking, coverage | Before write tests |
-| `docs/verification.md` | How verify work works (the 8 harness sections) | Before declare task `done` |
-| `docs/CHECKPOINTS.md` | Final state evaluation checklist | Before declare task `done` |
-| `harness/harness.sh` / `.bat` | Entry verifier (env + quality + tests) | Before start |
-| `harness/build-harness.sh` / `.bat` | Creates `activities.json` + `progress/` + `docs/` | For setup |
-| `src/` | Application code (hexagonal: `domain/`, `application/`, `infrastructure/`) | For implement |
-| `build.gradle` | Gradle build (plugins, deps, Checkstyle, Spotless, JWT task) | Need build context |
-| `Taskfile.yml` | Convenience entry (`task run`, `task test`, ...) | Optional — humans use this |
-| `compose.yml` + `Dockerfile` | Local DB + mail stack and prod image | Need container context |
-| `gradlew` / `gradlew.bat` | Gradle wrapper (called by harness and humans) | Already wired; do not edit |
-| `.env` / `.env.example` | Local config (DB, mail, JWT keys) | Setup only — never commit `.env` |
+## Stack
 
-### 2.1 Path Rules
+- **Java 21 + Spring Boot 4 + Gradle 9**, MySQL 8 via Flyway, hexagonal layering.
+- Harness: `./scripts/harness.sh`
+- Tests: `./gradlew test`
+- Build: `./gradlew assemble`
+- Format/lint: `./gradlew spotlessCheck checkstyleMain checkstyleTest`
+- Documentation generator: `./gradlew dokkaHtml` (Dokka)
 
-- **All paths relative to workspace root.** The workspace root is where `AGENTS.md` lives.
-- **NEVER use absolute paths** in commits, configs, or JSON.
-- **NEVER construct paths** with `../` to go above workspace root.
+## Hard rules
 
-## 3. Hard Rules (non-negotiable)
+1. **The stage is exclusive and one-way.** PLANNING defines the foundation;
+   DEVELOPMENT builds it. You cannot return to PLANNING. Planning artifacts stay
+   editable in development.
+2. **PLANNING touches no code and no tests.** No source edits, no test files, no
+   build. The harness and the plugin block them.
+3. **One story at a time.** Pick it from `BACKLOG.md`, set it to `active`, and
+   derive activities for that story only.
+4. **Activities are derived, never pre-generated.** If the user has not selected
+   a story, there are no activities for it.
+5. **Every activity starts with `DOCUMENT`.** Decisions go to an ADR and the
+   affected planning doc/diagram; new public surface gets Javadoc in the code.
+   No markdown feature docs.
+6. **TDD applies to the story, not the repository.** The tests activity precedes
+   the implementation activity. Do not demand a test for every line.
+7. **Parallel batches are mandatory.** If `--schedule` prints a batch of N
+   activities, launch N `task-executor` subagents in ONE message.
+8. **The user approves the story.** No agent can mark a story `done` on its own.
+9. **State files are orchestrator-only.** Executors never write
+   `activities.json`, `BACKLOG.md`, `progress/` or `.harness/`.
+10. **Document in `progress/current.md` while working**, not after.
 
-- **One task at a time.** Do NOT mix tasks from different activities. Tasks can run in parallel only if from the same activity and different agents.
-- **Do NOT declare task done without green harness.** Run `./harness/harness.sh` — all 8 sections must be `[OK]`.
-- **Document what you do** in `progress/current.md` while working, NOT at the end.
-- While an activity is in progress, write the implementation plan and task breakdown in `progress/current.md`.
-- **Leave repo clean** before closing session (see §6).
-- **If you don't know something, search `docs/`** before making it up.
-- **Core must NOT depend on Infrastructure.** No `org.springframework.*` or `jakarta.persistence.*` imports in `domain/`. Enforced by harness §6.
-- **Never use build commands directly to "fix" things** — that's what `./gradlew spotlessApply` and `./gradlew test` are for. Don't edit generated sources.
-- **Never commit `.env`, `build/`, `.gradle/`, `*.log`, `bin/`, `uploads/`, generated JWT keys.**
+## PLANNING
 
-## 4. Activity Types
+Allowed: `docs/planning/**`, `BACKLOG.md`, `AGENTS.md`, `.opencode/**`,
+`scripts/**`, `progress/**`, build config and tooling manifests, `.env.example`.
 
-- `fix` — Bug fix
-- `feat` — New feature
-- `chore` — Maintenance task (refactor, deps, config)
+Produce or refine:
 
-Task agents (declared in `.opencode/agent/`):
-- `implementer` → `task-executor.md`
-- `reviewer` → `implementation-reviewer.md`
+- `docs/planning/overview.md` — what the product is, for whom, and what is out.
+- `docs/planning/architecture.md` — C4 context/container narrative and layers.
+- `docs/planning/stack.md` — technologies and why; one ADR per real decision.
+- `docs/planning/structure.md` — where code lives.
+- `docs/planning/contracts.md` — contracts between applications/services.
+- `docs/planning/c4/context.puml`, `container.puml`, `component.puml`.
+- `docs/planning/sequences/*.puml` — the flows that matter.
+- `BACKLOG.md` — coarse user stories, in the user's words.
 
-The orchestrator (this file's reader) → `main-orchestrator.md`.
-
-## 5. Available Agents for Delegation
-
-Use the `delegate` tool to assign tasks. Available agents:
-
-| Agent | Use when |
-|-------|----------|
-| `task-executor` | Leader assigns specific implementation tasks |
-| `implementation-reviewer` | Validate completed work before marking done |
-| `explore` | Fast codebase exploration (find files, search patterns) |
-| `general` | Research complex questions, multi-step tasks |
-
-> Agent definitions live in `.opencode/agent/*.md`. Read them before delegating — they spell out capabilities (edit / write / bash / delegate) and hard rules.
-
-### 5.1 How to Delegate
-
-1. Open `activities.json`
-2. Filter activities with `status == "pending"` or `"in_progress"`
-3. For each pending activity, check its `tasks` array
-4. Pick ONE task with `status: pending`
-5. Delegate to the appropriate agent (`task-executor` for implement, `implementation-reviewer` for verify)
-6. Update task `status: in_progress` in `activities.json`
-7. Annotate `progress/current.md`: activity, task, start time
-
-> An activity can have multiple pending tasks delegated in parallel to different agents.
-
-## 6. Session Close (lifecycle)
-
-Before end:
-
-1. Run `./harness/harness.sh` — all green.
-2. If task done: mark task `status: done` in `activities.json`.
-3. If all tasks in activity are `done`: mark activity `status: done` in `activities.json`.
-4. Once an activity and ALL its tasks are done: move summary from `progress/current.md` to end of `progress/history.md`.
-5. Then empty `progress/current.md` leaving only the template (`# Current Session` header + field stubs).
-6. Do NOT leave temp files, `System.out.println` debug, or TODOs without context.
-
-### 6.1 All Activities Complete
-
-When ALL activities in `activities.json` are `status: done`:
-
-1. Ask the user: "Do you want to clean the session to start another one?"
-2. If **yes**:
-   - Replace `activities.json` content with `[]`.
-   - Empty `progress/current.md` to just the template.
-   - Optionally save final state to `progress/history.md`.
-3. If **no**:
-   - Keep `activities.json` as is for reference.
-   - End session normally.
-
-## 7. Greeting Message
-
-When the leader agent (orchestrator) starts a new session, send this initial message:
-
-```
-| > Hello, I am the main orchestrator for the RMS API.
-
-My role is to coordinate implementation work and make sure everything advances in an orderly way.
-
-We currently have X pending activity(ies) in the queue.
-
-What would you like to do today with the RMS API project?
-- Implement a new feature?
-- Fix a bug?
-- Make an improvement or refactor?
-```
-
-Replace `X` with the actual count of pending activities from `activities.json`.
-
-## 8. If Blocked
-
-- Re-read relevant section in `docs/`.
-- Re-read the relevant agent definition in `.opencode/agent/`.
-- If a tool doesn't do what you expect, **do NOT invent a workaround**: document the block in `progress/current.md` and stop the session.
-
----
-
-## Appendix A — Harness quick reference
+Planning is done when `./scripts/harness.sh --planning` is green **and** the
+user says so. Then, and only then:
 
 ```bash
-# Verify environment + run quality + tests
-./harness/harness.sh
-
-# Bootstrap harness files (idempotent)
-./harness/build-harness.sh
-
-# Equivalent on Windows
-harness\harness.bat
-harness\build-harness.bat
+./scripts/harness.sh --start-dev --user-approved --by <name>
 ```
 
-The harness mirrors `frontend/scripts/harness.js` but adapted: java/gradle/docker checks instead of node/npm, and `./gradlew spotlessCheck + checkstyleMain + checkstyleTest` instead of `npm run lint`. Section 6 is rewritten to enforce hexagonal layering instead of `DESIGN.md` style rules.
+Never run `--start-dev` on your own initiative. Ask first.
 
-The agent registry lives in `.opencode/agent/*.md` — same shape as the frontend.
+## DEVELOPMENT
 
-Each Taskfile task (`run`, `build`, `test`, `format`, `clean`, `jwtkeys`) keeps its entry in `Taskfile.yml`; the harness does NOT duplicate those commands. Humans use `task <name>` or the equivalent `gradlew` invocation.
+### 1. Select and plan the story
+
+1. Take the story the user picks; set `- status: active` in `BACKLOG.md`.
+2. Resolve its `open questions` with the user **before** decomposing.
+3. Write the activities in `activities.json`:
+   - `storyId` is the only link to the story.
+   - `dependsOn` is the real technical order (`[]` = independent).
+   - `touches` lists every path prefix the activity may write.
+   - The first task of every activity is its documentation task.
+4. Show the decomposition to the user. Wait for the OK. Nothing runs yet.
+5. `./scripts/harness.sh --schedule` → batches.
+
+### 2. Execute one batch
+
+1. Read the first batch. If it has N activities, launch N executors **in one
+   message**.
+2. Each executor claims first: `./scripts/harness.sh --claim ACT-xx`.
+   The plugin blocks edits until the whole batch is claimed.
+3. Each executor runs its tasks in order: document, test, implement.
+4. When an executor returns, verify: `./scripts/harness.sh --activity ACT-xx`.
+   Verification is serial, never while another executor is still editing.
+5. Mark the activity and its tasks `done`, then `--schedule` again.
+
+### 3. Close the story
+
+1. All activities done. `./scripts/harness.sh --story US-xxx`.
+2. If it exits `3`, the gates are green but the user has not approved.
+   Present the evidence (files, tests, docs output, ADRs) and ask.
+3. On approval: `./scripts/harness.sh --approve-story US-xxx --by <name>`, then
+   `./scripts/harness.sh --story US-xxx` again.
+4. Mark the story `done`, archive the evidence to `progress/history.md`, reset
+   `activities.json` for the next story.
+
+## Verification commands
+
+| Command | Step | Cost |
+| ------- | ---- | ---- |
+| `./scripts/harness.sh --fast` | iterate | seconds |
+| `./scripts/harness.sh --changed` | iterate | changed files + tests |
+| `./scripts/harness.sh --activity ACT-xx` | close | targeted + docsgen |
+| `./scripts/harness.sh --story US-xxx` | close | full + build + docsgen |
+| `./scripts/harness.sh --schedule` | plan | instant |
+| `./scripts/harness.sh --explain` | inspect | instant |
+
+Rules:
+
+- Do not run `--story` after every edit. It is the closing gate.
+- Do not edit while a gate runs.
+- A batch is closed only when every activity in it is verified.
+- A `3` exit from `--story` is not a failure; it is the user approval boundary.
+- The harness wraps the project commands; never replace a gate with a manual
+  `./gradlew` run to "check quickly" and then claim green.
+
+## Safety
+
+Destructive and cloud commands stay denied in `opencode.json` (`gcloud`,
+`terraform`, `kubectl`, `rm -rf`, force pushes, hard resets, publishing, piping
+remote scripts into a shell). If a task seems to need one, stop and ask the user
+to run it.
+
+Never commit `.env`, `build/`, `.gradle/`, `*.log`, generated JWT keys,
+`uploads/` or session state.
+
+## User approval protocol
+
+- **Story plan**: show the derived activities and their `touches`; wait for OK.
+- **Story close**: show the diff summary, the tests that prove the behavior,
+  the ADRs written and the generated docs; wait for the verdict.
+- If the user rejects, adjust and ask again. Never mark `done` in advance.
+- Record the approval with `--approve-story` and in `progress/history.md`.
+
+## Session close
+
+1. `./scripts/harness.sh --story US-xxx` is green and approved.
+2. Story `done` in `BACKLOG.md`; `activities.json` cleared for the next story.
+3. Summary appended to `progress/history.md`; `current.md` reset.
+4. No temp files, debug prints or context-less TODOs.
+5. Ask the user which story to take next.
+
+## Greeting
+
+```text
+| > Hello, I am the main orchestrator for RMS API.
+We are in the PLANNING/DEVELOPMENT stage. There are X pending stories.
+What would you like to do today?
+```

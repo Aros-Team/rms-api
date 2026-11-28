@@ -10,6 +10,13 @@ output.log
 activities.json
 progress/*
 !progress/history.md
+!progress/explore/
+progress/explore/*
+!progress/explore/.gitkeep
+.harness/schedule.json
+.harness/claims/
+.harness/approvals.json
+.harness/last-story.json
 
 ### STS ###
 .apt_generated

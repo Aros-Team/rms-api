@@ -269,7 +269,7 @@ Base path: `/api/v1/fixed-costs`. `@Tag(name = "Fixed Costs")`.
 - [ ] Past-period immutability enforced **after** a `historical_product_costs` snapshot exists for that period (Plan 05 wires this).
 - [ ] Money values use `Money` value object (Plan 06).
 - [ ] `@Retryable` on optimistic-lock failure exercised by concurrency test.
-- [ ] `./harness/harness.sh` exits 0.
+- [ ] `./scripts/harness.sh --story US-xxx` exits 0.
 
 ---
 

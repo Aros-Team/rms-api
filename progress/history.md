@@ -963,3 +963,17 @@ shift ids. Only genuinely new/removed shifts are added/removed. New regression t
 - `seedReset` now writes the current 40×26 plan (Cocina, Salón Principal, Bar, Entrada) from
   `seed/floor-layout.json`.
 - All 20 seeded tables are placed on SERVED areas so the waiter map starts populated.
+
+## Harness migration — two-stage model
+
+- at: 2026-11-28T17:30:00Z
+- from: v1 (shell verifier, typed activities, agent reviewer)
+- engine: `scripts/harness.sh` + `scripts/harness-lib.sh` + `scripts/harness-lib.spec.sh` (bash, jq, git, gradle)
+- bootstrap: `scripts/build-harness.sh`
+- guard: `.opencode/plugins/harness-guard.js`
+- foundation: reconstructed from the code on 2026-11-28 (`docs/planning/**`)
+- docs generator: Dokka 2.1.0 (`./gradlew dokkaGenerate`), ADR-0004
+- ADR: `docs/planning/adr/0001-adopt-two-stage-harness.md`
+- removed: `harness/*.sh|bat`, `implementation-reviewer.md`, old `docs/{architecture,conventions,testing,verification,CHECKPOINTS}.md`
+- verification: planning gates green; 20/20 fixture protocol checks; 10/10 plugin checks; gradle gates green
+- approved by: pending (stage is still `planning`)

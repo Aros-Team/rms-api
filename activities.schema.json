@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rms.local/activities.schema.json",
+  "title": "activities.json",
+  "description": "Activities of the selected story. Derived just-in-time by the orchestrator.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "storyId", "name", "status", "tasks", "touches"],
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^ACT-[0-9]+$"
+      },
+      "storyId": {
+        "type": "string",
+        "pattern": "^US-[0-9]+$",
+        "description": "The only link to BACKLOG.md; must exist there."
+      },
+      "name": { "type": "string", "minLength": 1 },
+      "status": {
+        "enum": ["pending", "in_progress", "done", "blocked"]
+      },
+      "dependsOn": {
+        "type": "array",
+        "items": { "type": "string", "pattern": "^ACT-[0-9]+$" },
+        "description": "Activities of the same story that must be done first. [] means ready."
+      },
+      "touches": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "type": "string" },
+        "description": "Path prefixes this activity may write. Two activities in one batch must not overlap."
+      },
+      "tasks": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": ["id", "description", "status"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string" },
+            "description": { "type": "string", "minLength": 1 },
+            "status": { "enum": ["pending", "in_progress", "done", "blocked"] }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+@startuml
+title RMS API — Components (bounded contexts)
+
+package "core (hexagonal)" {
+  component "order\napplication + domain" as order
+  component "product\napplication + domain" as product
+  component "inventory\napplication + domain" as inventory
+  component "purchase\napplication + domain" as purchase
+  component "user / auth / twofactor" as auth
+  component "schedule / payroll" as people
+  component "cashshift / payment" as money
+  component "analytics" as analytics
+  component "floorlayout / area / table" as floor
+  component "systemconfig / notification" as platform
+}
+
+package "infraestructure" {
+  component "REST controllers\n+ DTO mappers" as rest
+  component "JPA adapters\n+ entities" as jpa
+  component "Security\n(JWT, filters)" as security
+  component "WebSocket adapters" as websocket
+  component "Audit log" as audit
+}
+
+rest --> order
+rest --> product
+rest --> floor
+security --> auth
+jpa --> order
+jpa --> product
+jpa --> people
+jpa --> money
+analytics --> jpa
+platform --> jpa
+audit --> jpa
+websocket --> order
+websocket --> analytics
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+title Order lifecycle — waiter takes, kitchen prepares, cashier charges
+
+actor Waiter
+actor "Kitchen/Bar" as Kitchen
+actor Cashier
+
+participant "API (order)" as API
+database "MySQL" as DB
+queue "WebSocket" as WS
+
+Waiter -> API : POST /orders (table, items)
+API -> DB : save order QUEUE + details
+API -> WS : order created event
+WS --> Kitchen : new ticket for the area
+
+Kitchen -> API : PUT /orders/{id}/areas/{areaId}/start
+API -> DB : preparation_started_at
+
+Kitchen -> API : PUT /orders/{id}/areas/{areaId}/ready
+API -> DB : detail.ready = true
+API -> WS : ready event
+WS --> Waiter : order ready
+
+Waiter -> API : PUT /orders/{id}/deliver
+API -> DB : status DELIVERED
+
+Cashier -> API : POST /payments (order)
+API -> DB : payment + tenders
+API -> WS : paid event
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+title RMS API — System Context
+
+left to right direction
+
+actor "Waiter" as waiter
+actor "Cashier" as cashier
+actor "Kitchen / Bar" as kitchen
+actor "Admin / Manager" as admin
+actor "Owner" as owner
+
+system "RMS API" as api
+system "RMS Web Frontend" as web
+
+actor "SMTP provider" as smtp
+
+web --> api : JSON/HTTP + WebSocket
+waiter --> web
+cashier --> web
+kitchen --> web
+admin --> web
+owner --> web
+
+api --> smtp : password reset / setup mail
+api --> api : scheduled analytics jobs
+
+note right of api
+  Single venue, single currency (COP).
+  JWT auth with 2FA and public JWKS.
+end note
+@enduml

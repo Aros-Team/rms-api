@@ -354,7 +354,7 @@ Two simultaneous purchases for the same variant serialize on the variant row →
 - [ ] All REST endpoints listed in § 7.2 implemented with `@Tag` / `@Operation` / `@ApiResponse`.
 - [ ] Concurrency: simulated parallel purchases do not corrupt `unit_cost`.
 - [ ] `@Retryable` on `ObjectOptimisticLockingFailureException` exercised by a concurrency IT.
-- [ ] `./harness/harness.sh` exits 0.
+- [ ] `./scripts/harness.sh --story US-xxx` exits 0.
 
 ---
 

@@ -578,7 +578,7 @@ Response:
 - [ ] Idempotency-Key supported on confirm (UNIQUE index on `(idempotency_key, status)`).
 - [ ] Cron-driven `ExpirePurchasePreviewsUseCase` flips stale sessions (Plan 05).
 - [ ] Money values use `Money` value object (Plan 06).
-- [ ] `./harness/harness.sh` exits 0.
+- [ ] `./scripts/harness.sh --story US-xxx` exits 0.
 
 ---
 

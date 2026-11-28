@@ -528,7 +528,7 @@ Scheduler                          RunMonthlyClosingService             DB
 - [ ] `monthly_fixed_costs(target).closed_at` is set; Plan 03 update endpoint returns 409 thereafter.
 - [ ] Manual replay via `POST /runs` works and is idempotent.
 - [ ] Money values use `Money` value object (Plan 06).
-- [ ] `./harness/harness.sh` exits 0.
+- [ ] `./scripts/harness.sh --story US-xxx` exits 0.
 
 ---
 

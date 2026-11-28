@@ -460,7 +460,7 @@ Base path: `/api/v1/products` (extends existing `ProductController`). `@Tag(name
 - [ ] `dishesSold == 0` handled without 500.
 - [ ] `GET /products/{id}/cost?year=&month=` returns proper response.
 - [ ] `Money` value object (Plan 06) used everywhere — no raw `BigDecimal` in `core/cost/domain/**`.
-- [ ] `./harness/harness.sh` exits 0.
+- [ ] `./scripts/harness.sh --story US-xxx` exits 0.
 
 ---
 

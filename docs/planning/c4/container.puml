@@ -1,0 +1,24 @@
+@startuml
+title RMS API — Containers
+
+node "Browser" {
+  component "RMS Web SPA" as spa
+}
+
+node "Application host" {
+  component "Spring Boot API\n(Java 21)" as api
+  component "Scheduler\n(ShedLock jobs)" as jobs
+  component "WebSocket topics" as ws
+  folder "uploads/" as uploads
+}
+
+database "MySQL 8\n(Flyway V1..V74)" as db
+system "SMTP / MailHog" as mail
+
+spa --> api : HTTPS JSON
+spa --> ws : WSS
+api --> db : JPA
+api --> mail : SMTP
+api --> uploads : image files
+jobs --> db : rollups + alerts
+@enduml

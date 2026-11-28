@@ -164,7 +164,7 @@ Researched against current Spring Boot 4, Hibernate 6, JPA, and Flyway docs. Eac
 
 ## Acceptance gates (every plan)
 
-- [ ] `./harness/harness.sh` exits 0
+- [ ] `./scripts/harness.sh --story US-xxx` exits 0
 - [ ] No `WARN` regressions in harness output
 - [ ] No `TODO` / `FIXME` / `System.out.println` left in diff
 - [ ] New migrations reference real columns / tables from earlier migrations
