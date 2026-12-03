@@ -17,7 +17,6 @@
 | `.opencode/agent/*`, `.opencode/plugins/*` | roles and guard |
 | `opencode.json` | shared permissions |
 | `scripts/**` | harness engine, logic, self-test, bootstrap |
-| `activities.schema.json` | activity schema |
 | `progress/history.md` | durable session record |
 | `progress/explore/.gitkeep` | research notes folder |
 | `Taskfile.yml`, `compose.yml`, `Dockerfile` | developer entry points |

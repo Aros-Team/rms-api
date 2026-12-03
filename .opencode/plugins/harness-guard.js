@@ -35,7 +35,6 @@ const PLANNING_ALLOWLIST = [
   "README.md",
   "CHANGELOG.md",
   "opencode.json",
-  "activities.schema.json",
   ".gitignore",
   ".gitattributes",
   ".opencode/",

@@ -210,7 +210,7 @@ backlog_gate() {
 
 load_activities() {
   if [ ! -f activities.json ]; then
-    warn "activities.json missing; create it from activities.schema.json."
+    warn "activities.json missing; create it from docs/harness/activities.schema.json."
     echo '[]'
     return
   fi
