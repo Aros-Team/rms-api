@@ -26,7 +26,7 @@ fi
 
 # ── activities ─────────────────────────────────────────────────────────────
 if [ ! -f activities.json ]; then
-  printf '[]\n' > activities.json
+  printf '{\n  "$schema": "./docs/harness/activities.schema.json",\n  "activities": []\n}\n' > activities.json
   announce_created "activities.json"
 else
   announce_exists "activities.json"

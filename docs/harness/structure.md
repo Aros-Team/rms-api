@@ -9,7 +9,6 @@
 ├── AGENTS.md                     agent entry point
 ├── BACKLOG.md                    user stories
 ├── activities.json               plan of the selected story (ignored)
-├── activities.schema.json        activity schema
 ├── .harness/                     stage, schedule, claims, approvals (ignored)
 ├── docs/
 │   ├── planning/                 foundation: overview, architecture, stack, structure, contracts
@@ -17,6 +16,7 @@
 │   │   ├── c4/                   context, container, component diagrams
 │   │   └── sequences/            flows
 │   ├── harness/                  how the harness works
+│   │   └── activities.schema.json  JSON Schema for activities.json
 │   ├── domains/                  per-domain API/behaviour reference
 │   ├── contracts/                envelope, pagination, analytics contracts
 │   └── plans/                    implementation plans for pending stories
